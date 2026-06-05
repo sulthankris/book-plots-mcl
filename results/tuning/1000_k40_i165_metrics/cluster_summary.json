@@ -1,0 +1,32 @@
+{
+  "number_of_clusters": 402,
+  "minimum_cluster_size": 1,
+  "maximum_cluster_size": 30,
+  "mean_cluster_size": 2.487562189054726,
+  "median_cluster_size": 1.0,
+  "number_of_singleton_clusters": 209,
+  "n_books": 1000,
+  "n_features": 12422,
+  "initial_nonzero_count": 52064,
+  "final_nonzero_count": 1000,
+  "singleton_rate": 0.209,
+  "genre_coverage": 0.799,
+  "genre_purity": 0.609511889862328,
+  "first_genre_purity": 0.609511889862328,
+  "first_genre_purity_no_singletons": 0.5125,
+  "all_genre_purity": 0.737171464330413,
+  "all_genre_purity_no_singletons": 0.671875,
+  "broad_genre_purity": 0.804755944931164,
+  "broad_genre_purity_no_singletons": 0.75625,
+  "parameters": {
+    "sample_size": 1000,
+    "k": 40,
+    "min_similarity": 0.04,
+    "expansion_power": 2,
+    "inflation_power": 1.65,
+    "prune_threshold": 1e-05,
+    "max_iter": 35,
+    "convergence_tol": 1e-05,
+    "graph_mode": "dense"
+  }
+}

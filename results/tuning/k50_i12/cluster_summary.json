@@ -1,0 +1,24 @@
+{
+  "number_of_clusters": 1,
+  "minimum_cluster_size": 500,
+  "maximum_cluster_size": 500,
+  "mean_cluster_size": 500.0,
+  "median_cluster_size": 500.0,
+  "number_of_singleton_clusters": 0,
+  "n_books": 500,
+  "n_features": 6913,
+  "initial_nonzero_count": 34722,
+  "final_nonzero_count": 1000,
+  "genre_purity": 0.22842639593908629,
+  "parameters": {
+    "sample_size": 500,
+    "k": 50,
+    "min_similarity": 0.03,
+    "expansion_power": 2,
+    "inflation_power": 1.2,
+    "prune_threshold": 1e-05,
+    "max_iter": 30,
+    "convergence_tol": 1e-05,
+    "graph_mode": "dense"
+  }
+}

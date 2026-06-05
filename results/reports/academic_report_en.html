@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Plot Summary Clustering with Markov Clustering: CPU Baseline and PyTorch CUDA Acceleration</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5e6a7a;
+      --line: #d9e0ea;
+      --soft: #f6f8fb;
+      --accent: #245a9c;
+      --accent-2: #2f7d57;
+      --warn: #8a5a00;
+      --code: #0f172a;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.62; background: #fff; }
+    main { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 36px 0 78px; }
+    header { border-bottom: 3px solid var(--accent); padding: 24px 0 30px; margin-bottom: 30px; }
+    h1, h2, h3, h4 { line-height: 1.22; color: #10243c; }
+    h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0 0 12px; letter-spacing: -0.035em; }
+    h2 { margin-top: 44px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.66rem; }
+    h3 { margin-top: 30px; font-size: 1.2rem; }
+    h4 { margin: 20px 0 8px; }
+    p { margin: 0 0 14px; }
+    a { color: var(--accent); }
+    code { font-family: Consolas, "Liberation Mono", monospace; }
+    .subtitle { color: var(--muted); font-size: 1.1rem; max-width: 940px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 22px; color: var(--muted); font-size: 0.95rem; }
+    .abstract, .callout, .finding { background: var(--soft); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 18px 20px; margin: 22px 0; }
+    .finding { border-left-color: var(--accent-2); }
+    .warning { border-left-color: var(--warn); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px; margin: 18px 0; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+    .metric { font-size: 2rem; color: var(--accent); font-weight: 750; line-height: 1.1; margin-bottom: 4px; }
+    .label { color: var(--muted); font-size: 0.94rem; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #eef3f8; color: #183452; font-weight: 650; }
+    tbody tr:nth-child(even) td { background: #fafbfd; }
+    .math-block { margin: 18px 0; padding: 14px 16px; background: #fbfcff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+    pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; color: var(--code); line-height: 1.45; font-size: 0.9rem; }
+    figure { margin: 24px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid #e7ebf0; border-radius: 8px; }
+    figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+    .toc { columns: 2 300px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+    .toc a { display: block; margin: 5px 0; text-decoration: none; }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .tight li { margin-bottom: 6px; }
+    @media print { body { color: #000; } main { width: auto; margin: 0; padding: 0; } figure, pre, table, .math-block { page-break-inside: avoid; } a { color: #000; text-decoration: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Book Plot Summary Clustering with Markov Clustering</h1>
+    <p class="subtitle">A teaching-oriented academic report on a CPU serial baseline, objective-driven cluster refinement, and PyTorch CUDA acceleration for the CMU Book Summary Dataset.</p>
+    <div class="meta">
+      <div><strong>Dataset:</strong> CMU Book Summary Dataset</div>
+      <div><strong>Sample size:</strong> 1000 books</div>
+      <div><strong>Feature model:</strong> TF-IDF, unigrams and bigrams</div>
+      <div><strong>Graph model:</strong> top-k cosine similarity graph</div>
+      <div><strong>Clustering:</strong> Markov Clustering (MCL)</div>
+      <div><strong>Acceleration:</strong> PyTorch CUDA on GTX 1650</div>
+    </div>
+  </header>
+
+  <section class="abstract" id="abstract">
+    <h2>Abstract</h2>
+    <p>This project studies unsupervised book clustering from plot summaries. Each book summary is transformed into a TF-IDF vector, pairwise cosine similarities are converted into a row-stochastic graph, and Markov Clustering (MCL) is used to discover dense regions of that graph. The work first builds a dense CPU serial baseline, then adds a PyTorch CUDA backend for the MCL kernel. Because raw MCL tends to produce many small local clusters, the system also includes an objective-driven parameter search and a genre-aware small-cluster merge stage.</p>
+    <p>The final 1000-book experiment produces 100 thematic clusters with no singleton clusters, minimum cluster size 4, median cluster size 8, and largest cluster size 42. The CUDA backend reproduces the CPU cluster labels exactly and reduces measured MCL iteration time from 0.519 seconds to 0.135 seconds, a 3.84x speedup for the final 1000 x 1000 dense MCL workload.</p>
+  </section>
+
+  <nav class="toc" aria-label="Table of contents">
+    <a href="#intro">1. Research Goal</a>
+    <a href="#concepts">2. Conceptual Background</a>
+    <a href="#dataset">3. Dataset and Preprocessing</a>
+    <a href="#math">4. Mathematical Formulation</a>
+    <a href="#pipeline">5. Method and Pipeline</a>
+    <a href="#implementation">6. Implementation Notes</a>
+    <a href="#search">7. Parameter Search and Cluster Merging</a>
+    <a href="#cuda">8. CUDA Acceleration</a>
+    <a href="#evaluation">9. Evaluation Design</a>
+    <a href="#results">10. Results</a>
+    <a href="#discussion">11. Discussion</a>
+    <a href="#repro">12. Reproducibility</a>
+  </nav>
+
+  <section id="intro">
+    <h2>1. Research Goal</h2>
+    <p>The project asks whether book plot summaries can be grouped into meaningful thematic clusters using a graph-based unsupervised method. The central hypothesis is that summaries with similar plot vocabulary will be near each other in a TF-IDF vector space, and that dense neighborhoods in the resulting similarity graph can be recovered by MCL.</p>
+    <p>The work is a baseline, not a supervised genre classifier. This distinction is important. A classifier learns a mapping from features to known labels. This project instead constructs a similarity graph and lets clusters emerge from graph flow. Genre metadata is used for evaluation and for a small post-processing step, but the primary MCL process remains unsupervised.</p>
+    <div class="finding">
+      <strong>Contribution summary.</strong> The project delivers four main components: a modular CPU MCL baseline, a parameter-search objective that avoids singleton-heavy solutions, a genre-aware small-cluster merge method, and a PyTorch CUDA backend that preserves CPU parity while accelerating dense MCL iterations.
+    </div>
+  </section>
+
+  <section id="concepts">
+    <h2>2. Conceptual Background</h2>
+    <h3>2.1 Why Represent Books as a Graph?</h3>
+    <p>Text vectors are useful, but clustering directly in a high-dimensional vector space can be hard to interpret. A graph representation makes the local neighborhood structure explicit: vertices are books, weighted edges represent similarity, and graph flow indicates how probability mass travels among books. If a group of books is strongly connected internally and weakly connected externally, a random walk tends to remain inside that group.</p>
+    <h3>2.2 What MCL Does Intuitively</h3>
+    <p>MCL alternates two effects. Expansion spreads probability mass across paths, similar to taking longer random walks. Inflation sharpens the distribution by increasing large probabilities and suppressing small ones. Repeating these operations causes dense graph regions to become attractors while weak cross-region connections vanish.</p>
+    <h3>2.3 Why Small Clusters Appear</h3>
+    <p>MCL is often high-resolution. With strong self-loops, high inflation, or aggressive pruning, many nodes become their own attractors. This is mathematically valid but not always desirable for a report that should describe interpretable book groups. Therefore, this project reports both raw MCL clusters and a merged thematic output.</p>
+  </section>
+
+  <section id="dataset">
+    <h2>3. Dataset and Preprocessing</h2>
+    <p>The data source is the CMU Book Summary Dataset. The loader extracts book identifiers, titles, authors when available, genre metadata when available, and plot summaries. Empty summaries and summaries shorter than the configured minimum length are removed. Mixed text encodings are handled with per-line decoding fallback, which prevents avoidable corruption of names and punctuation.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Use in this project</th></tr></thead>
+      <tbody>
+        <tr><td><code>book_id</code></td><td>Unique identifier used to track rows.</td></tr>
+        <tr><td><code>title</code></td><td>Displayed in qualitative cluster examples.</td></tr>
+        <tr><td><code>author</code></td><td>Preserved as metadata but not used for clustering.</td></tr>
+        <tr><td><code>genres</code></td><td>Used for evaluation and small-cluster merge scoring.</td></tr>
+        <tr><td><code>summary</code></td><td>Main text input for TF-IDF features.</td></tr>
+      </tbody>
+    </table>
+    <p>The final experiment uses 1000 sampled books and 12,422 TF-IDF features. Genre coverage in the sample is 79.9%, meaning that genre-based metrics should be interpreted as approximate external diagnostics rather than complete ground truth.</p>
+  </section>
+
+  <section id="math">
+    <h2>4. Mathematical Formulation</h2>
+    <h3>4.1 TF-IDF as a Sparse Text Vector</h3>
+    <p>Let there be \(N\) documents and vocabulary \(V\). For term \(t \in V\) and document \(d\), TF-IDF assigns a larger value when the term is frequent in \(d\) but not too common across the corpus. The smoothed inverse-document-frequency form used by scikit-learn is:</p>
+    <div class="math-block">\[\mathrm{idf}(t)=\log\left(\frac{1+N}{1+\mathrm{df}(t)}\right)+1\]</div>
+    <div class="math-block">\[x_{d,t}=\mathrm{tf}(t,d)\,\mathrm{idf}(t)\]</div>
+    <p>Each document vector is L2-normalized:</p>
+    <div class="math-block">\[\hat{x}_d=\frac{x_d}{\lVert x_d\rVert_2}\]</div>
+    <p>Because of this normalization, cosine similarity becomes a dot product:</p>
+    <div class="math-block">\[s_{ij}=\cos(\hat{x}_i,\hat{x}_j)=\hat{x}_i^\top\hat{x}_j\]</div>
+
+    <h3>4.2 Top-k Similarity Graph</h3>
+    <p>For each book \(i\), only the top \(k\) neighbors are retained. Let \(\mathcal{N}_k(i)\) be the set of those neighbors. With similarity threshold \(\tau\), the initial directed weight is:</p>
+    <div class="math-block">\[W^{(0)}_{ij}=s_{ij}\,\mathbf{1}[j\in\mathcal{N}_k(i)]\,\mathbf{1}[s_{ij}\ge\tau]\]</div>
+    <p>The graph is symmetrized so that a strong relationship in either direction is preserved:</p>
+    <div class="math-block">\[W_{ij}=\max\left(W^{(0)}_{ij}, W^{(0)}_{ji}\right)\]</div>
+    <p>Self-loops are added with weight \(\sigma\). The best final experiment uses \(\sigma=0.75\), which is less sticky than the original value of 1.0:</p>
+    <div class="math-block">\[W_{ii}=\sigma\]</div>
+
+    <h3>4.3 Row-Stochastic Transition Matrix</h3>
+    <p>The adjacency matrix is normalized row by row:</p>
+    <div class="math-block">\[M_{ij}=\frac{W_{ij}}{\sum_{\ell=1}^{N}W_{i\ell}}\]</div>
+    <p>Thus \(\sum_j M_{ij}=1\). This report uses a row-stochastic convention throughout: row \(i\) is a probability distribution over the next book visited from book \(i\).</p>
+
+    <h3>4.4 MCL Expansion, Inflation, Pruning, and Convergence</h3>
+    <p>For expansion power \(p=2\), MCL performs:</p>
+    <div class="math-block">\[M \leftarrow M^2\]</div>
+    <p>Inflation raises every entry to a power \(r\), followed by row normalization:</p>
+    <div class="math-block">\[\tilde{M}_{ij}=M_{ij}^{r},\qquad M_{ij}\leftarrow\frac{\tilde{M}_{ij}}{\sum_\ell\tilde{M}_{i\ell}}\]</div>
+    <p>Pruning sets tiny values to zero:</p>
+    <div class="math-block">\[P_\epsilon(a)=\begin{cases}0,&a<\epsilon\\a,&a\ge\epsilon\end{cases}\]</div>
+    <p>Convergence is measured using the Frobenius norm:</p>
+    <div class="math-block">\[\Delta_t=\left\lVert M^{(t)}-M^{(t-1)}\right\rVert_F\]</div>
+
+    <h3>4.5 Small-Cluster Merge Score</h3>
+    <p>For a small source cluster \(A\) and larger target cluster \(B\), the final merge score is:</p>
+    <div class="math-block">\[\mathrm{score}(A,B)=0.50\,\cos(c_A,c_B)+0.15\,g(A,B)+0.35\,J(G_A,G_B)\]</div>
+    <p>Here \(c_A\) and \(c_B\) are TF-IDF centroids, \(g(A,B)\) is graph affinity from the original transition graph, and \(J(G_A,G_B)\) is Jaccard overlap between broad genre-family sets.</p>
+
+    <h3>4.6 Objective Function for Search</h3>
+    <p>The objective is intentionally not pure genre purity. Singleton-heavy outputs look artificially good under purity metrics. The objective balances grouped coverage, broad genre coherence, size usefulness, and anti-collapse penalties:</p>
+    <div class="math-block">\[Q=0.30G+0.25P_b+0.15P_a+0.20C+0.10S_m-0.35H-0.10R_s\]</div>
+    <p>Where \(G\) is grouped-book rate, \(P_b\) is broad-genre purity without singleton inflation, \(P_a\) is all-genre purity without singleton inflation, \(C\) is a cluster-count range score, \(S_m\) rewards median cluster size, \(H\) penalizes a giant cluster, and \(R_s\) penalizes singletons.</p>
+  </section>
+
+  <section id="pipeline">
+    <h2>5. Method and Pipeline</h2>
+    <ol class="tight">
+      <li>Load and clean book metadata and summaries.</li>
+      <li>Convert summaries into TF-IDF vectors with English stop-word removal and unigram/bigram features.</li>
+      <li>Compute cosine similarities through TF-IDF dot products.</li>
+      <li>Build a top-k similarity graph with tunable self-loop weight.</li>
+      <li>Normalize the graph into a row-stochastic transition matrix.</li>
+      <li>Run MCL until convergence or maximum iteration count.</li>
+      <li>Extract raw clusters as connected components from the final matrix.</li>
+      <li>Merge clusters smaller than 4 books into similar larger clusters.</li>
+      <li>Evaluate structure, genre alignment, runtime, and CPU/CUDA parity.</li>
+    </ol>
+  </section>
+
+  <section id="implementation">
+    <h2>6. Implementation Notes</h2>
+    <h3>6.1 TF-IDF Feature Builder</h3>
+    <pre><code>vectorizer = TfidfVectorizer(
+    lowercase=True,
+    stop_words="english",
+    max_features=max_features,
+    min_df=min_df,
+    max_df=max_df,
+    ngram_range=ngram_range,
+    norm="l2",
+    dtype=np.float32,
+)</code></pre>
+    <p>The use of <code>np.float32</code> reduces memory and aligns the CPU baseline with later GPU computation.</p>
+
+    <h3>6.2 Graph Builder</h3>
+    <pre><code>def build_topk_similarity_graph(
+    X,
+    k: int = 20,
+    min_similarity: float = 0.05,
+    add_self_loops: bool = True,
+    self_loop_weight: float = 1.0,
+    mode: str = "dense",
+):</code></pre>
+    <p>The final run uses <code>k=40</code>, <code>min_similarity=0.04842187093065904</code>, and <code>self_loop_weight=0.75</code>.</p>
+
+    <h3>6.3 CPU MCL Kernel</h3>
+    <pre><code>for iteration in range(1, max_iter + 1):
+    previous = current.copy()
+    current = expand(current, expansion_power=expansion_power)
+    current = inflate(current, inflation_power=inflation_power)
+    current = prune(current, threshold=prune_threshold)
+    current = normalize_rows(current)
+    delta = matrix_delta(previous, current)</code></pre>
+
+    <h3>6.4 PyTorch CUDA Kernel</h3>
+    <pre><code>with torch.no_grad():
+    current = normalize_rows_torch(_as_torch_dense(M, resolved_device))
+    current = expand_torch(current, expansion_power=expansion_power)
+    current = inflate_torch(current, inflation_power=inflation_power)
+    current = prune_torch(current, threshold=prune_threshold)
+    current = normalize_rows_torch(current)</code></pre>
+    <p>The CUDA backend returns a NumPy matrix by default. This keeps downstream cluster extraction and reporting backend-independent.</p>
+  </section>
+
+  <section id="search">
+    <h2>7. Parameter Search and Small-Cluster Merging</h2>
+    <p>The search procedure evaluates candidate settings on the same 1000-book sample and ranks them using the objective \(Q\). This is more appropriate than gradient descent because top-k selection, threshold pruning, connected components, and discrete cluster merging are not differentiable operations.</p>
+    <table>
+      <thead><tr><th>Search dimension</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>k</code></td><td>Controls graph neighborhood width.</td></tr>
+        <tr><td><code>min_similarity</code></td><td>Removes weak text-similarity edges.</td></tr>
+        <tr><td><code>inflation</code></td><td>Controls MCL resolution.</td></tr>
+        <tr><td><code>prune_threshold</code></td><td>Controls sparsification during MCL.</td></tr>
+        <tr><td><code>self_loop_weight</code></td><td>Controls how strongly each book keeps probability mass on itself.</td></tr>
+        <tr><td><code>merge weights</code></td><td>Balance centroid similarity, graph affinity, and broad genre overlap.</td></tr>
+      </tbody>
+    </table>
+    <p>The final chosen merge weights were adjusted toward genre overlap after inspection because the project goal is closer to thematic book grouping than purely lexical micro-clustering.</p>
+  </section>
+
+  <section id="cuda">
+    <h2>8. CUDA Acceleration</h2>
+    <p>PyTorch was selected after environment verification. PyTorch 2.9.0+cu126 detected CUDA 12.6 and an NVIDIA GeForce GTX 1650. Numba was not installed, so it was deferred.</p>
+    <table>
+      <thead><tr><th>Backend</th><th>Status</th><th>Reasoning</th></tr></thead>
+      <tbody>
+        <tr><td>NumPy</td><td>CPU reference</td><td>Simple, deterministic baseline.</td></tr>
+        <tr><td>PyTorch CUDA</td><td>Selected GPU backend</td><td>Direct mapping from MCL math to dense tensor operations.</td></tr>
+        <tr><td>Numba CUDA</td><td>Deferred</td><td>Not installed; lower-level kernels are future work.</td></tr>
+      </tbody>
+    </table>
+    <p>The measured speedup for the final MCL workload is:</p>
+    <div class="math-block">\[\mathrm{speedup}=\frac{T_{CPU}}{T_{CUDA}}=\frac{0.519}{0.135}=3.84\times\]</div>
+    <div class="callout warning">
+      <p><strong>Important nuance.</strong> A smaller synthetic 512 x 512 benchmark was slower on CUDA because launch and transfer overhead dominated the workload. The real 1000 x 1000 MCL run is large enough to benefit from GPU matrix operations on this hardware.</p>
+    </div>
+  </section>
+
+  <section id="evaluation">
+    <h2>9. Evaluation Design</h2>
+    <p>A rigorous evaluation should avoid a single metric. This project combines structural metrics, genre metadata checks, and runtime measurements.</p>
+    <table>
+      <thead><tr><th>Metric</th><th>Definition</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>Cluster count</td><td>Number of connected components after extraction or merging.</td><td>Measures granularity.</td></tr>
+        <tr><td>Singleton rate</td><td>Fraction of books in clusters of size 1.</td><td>High values indicate over-fragmentation.</td></tr>
+        <tr><td>Grouped-book rate</td><td>One minus singleton rate.</td><td>Measures usable grouping coverage.</td></tr>
+        <tr><td>Broad-genre purity</td><td>Majority broad genre count divided by labeled books.</td><td>Approximates external thematic coherence.</td></tr>
+        <tr><td>Objective score</td><td>Weighted combination of grouping, purity, size, and penalties.</td><td>Used for search, not as an absolute scientific truth.</td></tr>
+        <tr><td>CPU/CUDA parity</td><td>Equality of final cluster labels and metrics.</td><td>Verifies acceleration correctness.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="results">
+    <h2>10. Results</h2>
+    <div class="grid">
+      <div class="card"><div class="metric">1000</div><div class="label">books clustered</div></div>
+      <div class="card"><div class="metric">12,422</div><div class="label">TF-IDF features</div></div>
+      <div class="card"><div class="metric">100</div><div class="label">final thematic clusters</div></div>
+      <div class="card"><div class="metric">0%</div><div class="label">singleton rate</div></div>
+      <div class="card"><div class="metric">8</div><div class="label">median cluster size</div></div>
+      <div class="card"><div class="metric">3.84x</div><div class="label">CUDA speedup on final MCL kernel</div></div>
+    </div>
+
+    <h3>10.1 Final Parameters</h3>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>sample_size</td><td>1000</td></tr>
+        <tr><td>k</td><td>40</td></tr>
+        <tr><td>min_similarity</td><td>0.04842187093065904</td></tr>
+        <tr><td>expansion_power</td><td>2</td></tr>
+        <tr><td>inflation_power</td><td>1.556512098992253</td></tr>
+        <tr><td>prune_threshold</td><td>4.339926674306287e-06</td></tr>
+        <tr><td>cluster_threshold</td><td>0.0001</td></tr>
+        <tr><td>self_loop_weight</td><td>0.75</td></tr>
+        <tr><td>merge weights</td><td>centroid 0.50, graph 0.15, broad genre 0.35</td></tr>
+      </tbody>
+    </table>
+
+    <h3>10.2 Cluster Quality</h3>
+    <table>
+      <thead><tr><th>Output</th><th>Clusters</th><th>Largest</th><th>Median</th><th>Singletons</th><th>Grouped</th><th>Broad purity</th><th>Objective</th></tr></thead>
+      <tbody>
+        <tr><td>Default no merge</td><td>768</td><td>10</td><td>1</td><td>65.9%</td><td>34.1%</td><td>81.4%</td><td>0.4312</td></tr>
+        <tr><td>Tuned no merge</td><td>353</td><td>37</td><td>2</td><td>17.0%</td><td>83.0%</td><td>74.0%</td><td>0.6802</td></tr>
+        <tr><td>Raw MCL, final parameters</td><td>204</td><td>39</td><td>3</td><td>4.3%</td><td>95.7%</td><td>70.1%</td><td>0.8083</td></tr>
+        <tr><td>Final merged thematic</td><td>100</td><td>42</td><td>8</td><td>0.0%</td><td>100.0%</td><td>68.5%</td><td>0.8562</td></tr>
+      </tbody>
+    </table>
+
+    <div class="two-col">
+      <figure><img src="figures/tuning_comparison.png" alt="Tuning comparison"><figcaption>Default, tuned, and final merged settings. The final method sacrifices some purity to remove tiny clusters and produce readable thematic groups.</figcaption></figure>
+      <figure><img src="../figures/cluster_sizes.png" alt="Cluster size distribution"><figcaption>Final cluster-size distribution after genre-aware merging.</figcaption></figure>
+    </div>
+    <div class="two-col">
+      <figure><img src="figures/top_cluster_sizes.png" alt="Top cluster sizes"><figcaption>Largest final clusters. The largest cluster has 42 books, so no single cluster dominates the sample.</figcaption></figure>
+      <figure><img src="figures/broad_genre_distribution.png" alt="Broad genre distribution"><figcaption>Broad genre families in the sampled books.</figcaption></figure>
+    </div>
+
+    <h3>10.3 Runtime Results</h3>
+    <table>
+      <thead><tr><th>Backend</th><th>Device</th><th>Iterations</th><th>MCL iteration time</th><th>Cluster labels</th></tr></thead>
+      <tbody>
+        <tr><td>NumPy</td><td>CPU</td><td>24</td><td>0.519 s</td><td>Reference</td></tr>
+        <tr><td>PyTorch</td><td>CUDA, GTX 1650</td><td>24</td><td>0.135 s</td><td>Identical to CPU</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <figure><img src="../torch_cuda/figures/runtime_per_iteration.png" alt="CUDA runtime per iteration"><figcaption>CUDA runtime per MCL iteration.</figcaption></figure>
+      <figure><img src="../torch_cuda/figures/nonzeros_per_iteration.png" alt="CUDA nonzeros per iteration"><figcaption>Nonzero entries over CUDA MCL iterations.</figcaption></figure>
+    </div>
+    <figure><img src="../figures/tfidf_2d.png" alt="TF-IDF 2D projection"><figcaption>Two-dimensional TF-IDF projection colored by final cluster labels. This figure is qualitative and should not be read as proof of separability.</figcaption></figure>
+
+    <h3>10.4 Representative Largest Clusters</h3>
+    <table>
+      <thead><tr><th>Cluster</th><th>Size</th><th>Top broad genres</th><th>Sample titles</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>42</td><td>Speculative (15), Literary/Drama (8), Children/YA (5)</td><td>Camilla; The Scorpion God; The Day of the Owl; Fat City; The Prince</td></tr>
+        <tr><td>31</td><td>40</td><td>Speculative (35), Literary/Drama (16), Religion/Myth (1)</td><td>Cradle; Fossil; Woken Furies; Pushing Ice; Telempath</td></tr>
+        <tr><td>5</td><td>28</td><td>Speculative (18), Literary/Drama (15)</td><td>Directive 51; The Shepherdess and the Chimney Sweep; Tree: A Life Story; The Simulacra; Exultant</td></tr>
+        <tr><td>81</td><td>27</td><td>Literary/Drama (14), Speculative (7), Horror (3)</td><td>The Glass Bead Game; L'Abbe C; The Aleph; A Gentle Creature; Hell House</td></tr>
+        <tr><td>69</td><td>24</td><td>Literary/Drama (15), Children/YA (12), Mystery/Thriller (4)</td><td>Wayside School Gets A Little Stranger; Original Stories from Real Life; Cecilia; The Man of Feeling; Sense and Sensibility</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="discussion">
+    <h2>11. Discussion</h2>
+    <h3>11.1 Interpretation of the Result</h3>
+    <p>The final output is best described as thematic plot-summary clustering. It is not a production-grade genre classifier. The clusters reflect vocabulary overlap and graph connectivity, then are gently regularized using broad genre metadata for small-cluster merging.</p>
+    <p>The drop from 70.1% broad purity in raw MCL to 68.5% after merging is acceptable because the merge stage removes all singleton clusters and increases median cluster size from 3 to 8. In other words, the final report prioritizes readable groups over maximum local purity.</p>
+    <h3>11.2 Limitations</h3>
+    <div class="callout warning"><p><strong>Key limitation.</strong> TF-IDF cannot fully capture semantic similarity when two summaries use different vocabulary for similar plots. Future work could compare this baseline with sentence embeddings, but that would change the nature of the baseline.</p></div>
+    <p>Another limitation is partial genre coverage. Since about 20.1% of sampled books lack usable genre labels, genre metrics are diagnostic rather than definitive. Finally, the CUDA backend accelerates dense MCL only; TF-IDF construction, graph construction, cluster extraction, and merging still run on CPU.</p>
+  </section>
+
+  <section id="repro">
+    <h2>12. Reproducibility</h2>
+    <h3>12.1 Final CPU Run</h3>
+    <pre><code>python -m src.run_pipeline ^
+  --data-path "data/raw/booksummaries/booksummaries.txt" ^
+  --sample-size 1000 ^
+  --k 40 ^
+  --min-similarity 0.04842187093065904 ^
+  --inflation 1.556512098992253 ^
+  --prune-threshold 4.339926674306287e-06 ^
+  --cluster-threshold 0.0001 ^
+  --self-loop-weight 0.75 ^
+  --merge-small-clusters ^
+  --min-merged-cluster-size 4 ^
+  --min-merge-score 0.0 ^
+  --merge-centroid-weight 0.5 ^
+  --merge-graph-weight 0.15 ^
+  --merge-genre-weight 0.35 ^
+  --output-dir results/</code></pre>
+    <h3>12.2 Final CUDA Run</h3>
+    <pre><code>python -m src.run_pipeline ^
+  --data-path "data/raw/booksummaries/booksummaries.txt" ^
+  --sample-size 1000 ^
+  --backend torch ^
+  --torch-device cuda ^
+  --k 40 ^
+  --min-similarity 0.04842187093065904 ^
+  --inflation 1.556512098992253 ^
+  --prune-threshold 4.339926674306287e-06 ^
+  --cluster-threshold 0.0001 ^
+  --self-loop-weight 0.75 ^
+  --merge-small-clusters ^
+  --min-merged-cluster-size 4 ^
+  --min-merge-score 0.0 ^
+  --merge-centroid-weight 0.5 ^
+  --merge-graph-weight 0.15 ^
+  --merge-genre-weight 0.35 ^
+  --output-dir results/torch_cuda</code></pre>
+    <h3>12.3 Important Files</h3>
+    <table>
+      <thead><tr><th>File</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/data_loader.py</code></td><td>Dataset loader and cleaning logic.</td></tr>
+        <tr><td><code>src/text_features.py</code></td><td>TF-IDF feature construction.</td></tr>
+        <tr><td><code>src/graph_builder.py</code></td><td>Top-k similarity graph and transition matrix.</td></tr>
+        <tr><td><code>src/mcl_serial.py</code></td><td>CPU MCL reference implementation.</td></tr>
+        <tr><td><code>src/mcl_torch.py</code></td><td>PyTorch CPU/CUDA MCL backend.</td></tr>
+        <tr><td><code>src/cluster_merge.py</code></td><td>Small-cluster merge algorithm.</td></tr>
+        <tr><td><code>src/evaluation.py</code></td><td>Metrics and objective score.</td></tr>
+        <tr><td><code>scripts/search_parameters.py</code></td><td>Objective-driven parameter search.</td></tr>
+        <tr><td><code>scripts/benchmark_mcl_backends.py</code></td><td>CPU vs PyTorch backend benchmark.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

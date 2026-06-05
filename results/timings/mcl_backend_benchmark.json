@@ -1,0 +1,14 @@
+{
+  "size": 512,
+  "density": 0.05,
+  "max_iter": 10,
+  "torch_device": "cuda",
+  "cpu_wall_seconds": 0.054124000016599894,
+  "torch_wall_seconds": 0.23490129999117926,
+  "cpu_iteration_seconds": 0.048409500101115555,
+  "torch_iteration_seconds": 0.08299809996969998,
+  "speedup_wall": 0.23041166659627807,
+  "max_abs_diff": 0.0,
+  "cpu_nonzeros": 512,
+  "torch_nonzeros": 512
+}

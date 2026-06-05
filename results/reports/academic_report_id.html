@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clustering Ringkasan Plot Buku dengan Markov Clustering: Baseline CPU dan Akselerasi PyTorch CUDA</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5e6a7a;
+      --line: #d9e0ea;
+      --soft: #f6f8fb;
+      --accent: #245a9c;
+      --accent-2: #2f7d57;
+      --warn: #8a5a00;
+      --code: #0f172a;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.62; background: #fff; }
+    main { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 36px 0 78px; }
+    header { border-bottom: 3px solid var(--accent); padding: 24px 0 30px; margin-bottom: 30px; }
+    h1, h2, h3, h4 { line-height: 1.22; color: #10243c; }
+    h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0 0 12px; letter-spacing: -0.035em; }
+    h2 { margin-top: 44px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.66rem; }
+    h3 { margin-top: 30px; font-size: 1.2rem; }
+    h4 { margin: 20px 0 8px; }
+    p { margin: 0 0 14px; }
+    a { color: var(--accent); }
+    code { font-family: Consolas, "Liberation Mono", monospace; }
+    .subtitle { color: var(--muted); font-size: 1.1rem; max-width: 940px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 22px; color: var(--muted); font-size: 0.95rem; }
+    .abstract, .callout, .finding { background: var(--soft); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 18px 20px; margin: 22px 0; }
+    .finding { border-left-color: var(--accent-2); }
+    .warning { border-left-color: var(--warn); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px; margin: 18px 0; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+    .metric { font-size: 2rem; color: var(--accent); font-weight: 750; line-height: 1.1; margin-bottom: 4px; }
+    .label { color: var(--muted); font-size: 0.94rem; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #eef3f8; color: #183452; font-weight: 650; }
+    tbody tr:nth-child(even) td { background: #fafbfd; }
+    .math-block { margin: 18px 0; padding: 14px 16px; background: #fbfcff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+    pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; color: var(--code); line-height: 1.45; font-size: 0.9rem; }
+    figure { margin: 24px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid #e7ebf0; border-radius: 8px; }
+    figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+    .toc { columns: 2 300px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+    .toc a { display: block; margin: 5px 0; text-decoration: none; }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .tight li { margin-bottom: 6px; }
+    @media print { body { color: #000; } main { width: auto; margin: 0; padding: 0; } figure, pre, table, .math-block { page-break-inside: avoid; } a { color: #000; text-decoration: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Clustering Ringkasan Plot Buku dengan Markov Clustering</h1>
+    <p class="subtitle">Laporan akademik bergaya pengajaran tentang baseline serial CPU, refinement cluster berbasis objektif, dan akselerasi PyTorch CUDA untuk CMU Book Summary Dataset.</p>
+    <div class="meta">
+      <div><strong>Dataset:</strong> CMU Book Summary Dataset</div>
+      <div><strong>Ukuran sampel:</strong> 1000 buku</div>
+      <div><strong>Model feature:</strong> TF-IDF, unigram dan bigram</div>
+      <div><strong>Model graph:</strong> top-k cosine similarity graph</div>
+      <div><strong>Clustering:</strong> Markov Clustering (MCL)</div>
+      <div><strong>Akselerasi:</strong> PyTorch CUDA pada GTX 1650</div>
+    </div>
+  </header>
+
+  <section class="abstract" id="abstract">
+    <h2>Abstrak</h2>
+    <p>Proyek ini mempelajari clustering buku secara unsupervised berdasarkan ringkasan plot. Setiap ringkasan buku diubah menjadi vektor TF-IDF, cosine similarity antar-buku dikonversi menjadi graph row-stochastic, lalu Markov Clustering (MCL) digunakan untuk menemukan region padat pada graph tersebut. Pekerjaan dimulai dari baseline serial CPU yang dense, kemudian ditambah backend PyTorch CUDA untuk mempercepat kernel MCL. Karena MCL mentah cenderung menghasilkan banyak cluster lokal yang kecil, sistem juga menambahkan pencarian parameter berbasis objektif dan tahap merge cluster kecil yang sadar genre.</p>
+    <p>Eksperimen akhir pada 1000 buku menghasilkan 100 cluster tematik tanpa singleton, ukuran cluster minimum 4, ukuran median 8, dan cluster terbesar berisi 42 buku. Backend CUDA mereproduksi label cluster CPU secara identik dan menurunkan waktu iterasi MCL terukur dari 0.519 detik menjadi 0.135 detik, yaitu speedup 3.84x untuk workload dense MCL akhir berukuran 1000 x 1000.</p>
+  </section>
+
+  <nav class="toc" aria-label="Daftar isi">
+    <a href="#intro">1. Tujuan Riset</a>
+    <a href="#concepts">2. Latar Konsep</a>
+    <a href="#dataset">3. Dataset dan Preprocessing</a>
+    <a href="#math">4. Formulasi Matematis</a>
+    <a href="#pipeline">5. Metode dan Pipeline</a>
+    <a href="#implementation">6. Catatan Implementasi</a>
+    <a href="#search">7. Pencarian Parameter dan Merge Cluster Kecil</a>
+    <a href="#cuda">8. Akselerasi CUDA</a>
+    <a href="#evaluation">9. Desain Evaluasi</a>
+    <a href="#results">10. Hasil</a>
+    <a href="#discussion">11. Diskusi</a>
+    <a href="#repro">12. Reproducibility</a>
+  </nav>
+
+  <section id="intro">
+    <h2>1. Tujuan Riset</h2>
+    <p>Proyek ini ingin menjawab apakah ringkasan plot buku dapat dikelompokkan menjadi cluster tematik yang masuk akal menggunakan metode unsupervised berbasis graph. Hipotesis utamanya adalah bahwa ringkasan dengan kosakata plot yang mirip akan berdekatan di ruang vektor TF-IDF, dan region padat pada similarity graph dapat ditemukan oleh MCL.</p>
+    <p>Pekerjaan ini adalah baseline, bukan supervised genre classifier. Perbedaannya penting. Classifier belajar memetakan feature ke label genre yang sudah diketahui. Proyek ini justru membangun similarity graph dan membiarkan cluster muncul dari flow pada graph. Metadata genre dipakai untuk evaluasi dan sedikit post-processing, bukan sebagai label training untuk proses MCL utama.</p>
+    <div class="finding">
+      <strong>Ringkasan kontribusi.</strong> Proyek ini menghasilkan empat komponen utama: baseline MCL CPU yang modular, objective function untuk menghindari solusi penuh singleton, metode merge cluster kecil yang sadar genre, dan backend PyTorch CUDA yang menjaga paritas dengan CPU sambil mempercepat iterasi MCL dense.
+    </div>
+  </section>
+
+  <section id="concepts">
+    <h2>2. Latar Konsep</h2>
+    <h3>2.1 Mengapa Buku Direpresentasikan sebagai Graph?</h3>
+    <p>Vektor teks berguna, tetapi clustering langsung di ruang berdimensi tinggi sering sulit ditafsirkan. Representasi graph membuat struktur neighborhood lokal menjadi eksplisit: vertex adalah buku, edge berbobot adalah similarity, dan flow pada graph menunjukkan bagaimana probabilitas bergerak antar-buku. Jika satu kelompok buku sangat terhubung di dalam kelompoknya dan lemah ke luar kelompok, random walk cenderung bertahan di dalam kelompok tersebut.</p>
+    <h3>2.2 Intuisi MCL</h3>
+    <p>MCL menggabungkan dua efek. Expansion menyebarkan massa probabilitas melalui path yang lebih panjang, seperti random walk beberapa langkah. Inflation mempertajam distribusi dengan memperbesar probabilitas yang besar dan mengecilkan probabilitas yang kecil. Jika diulang, region graph yang padat menjadi attractor, sedangkan koneksi lemah antar-region hilang.</p>
+    <h3>2.3 Mengapa Cluster Kecil Muncul?</h3>
+    <p>MCL sering bersifat high-resolution. Self-loop yang kuat, inflation yang tinggi, atau pruning yang agresif dapat membuat banyak node menjadi attractor sendiri. Secara matematis ini valid, tetapi tidak selalu ideal untuk laporan yang ingin menampilkan kelompok buku yang mudah dibaca. Karena itu laporan ini menyimpan dua output: cluster MCL mentah dan output tematik setelah merge.</p>
+  </section>
+
+  <section id="dataset">
+    <h2>3. Dataset dan Preprocessing</h2>
+    <p>Sumber data adalah CMU Book Summary Dataset. Loader mengekstrak identifier buku, judul, penulis jika tersedia, metadata genre jika tersedia, dan ringkasan plot. Ringkasan kosong dan ringkasan yang lebih pendek dari ambang minimum dibuang. Teks dengan encoding campuran ditangani menggunakan fallback decoding per baris agar nama, tanda baca, dan kutipan tidak rusak.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Peran dalam proyek</th></tr></thead>
+      <tbody>
+        <tr><td><code>book_id</code></td><td>Identifier unik untuk melacak baris data.</td></tr>
+        <tr><td><code>title</code></td><td>Ditampilkan pada contoh cluster kualitatif.</td></tr>
+        <tr><td><code>author</code></td><td>Disimpan sebagai metadata, tetapi tidak dipakai untuk clustering.</td></tr>
+        <tr><td><code>genres</code></td><td>Dipakai untuk evaluasi dan scoring merge cluster kecil.</td></tr>
+        <tr><td><code>summary</code></td><td>Input teks utama untuk feature TF-IDF.</td></tr>
+      </tbody>
+    </table>
+    <p>Eksperimen akhir memakai 1000 buku dan menghasilkan 12,422 feature TF-IDF. Coverage genre pada sampel adalah 79.9%, sehingga metrik berbasis genre sebaiknya dibaca sebagai diagnostik eksternal, bukan ground truth yang lengkap.</p>
+  </section>
+
+  <section id="math">
+    <h2>4. Formulasi Matematis</h2>
+    <h3>4.1 TF-IDF sebagai Vektor Teks Sparse</h3>
+    <p>Misalkan ada \(N\) dokumen dan vocabulary \(V\). Untuk term \(t \in V\) dan dokumen \(d\), TF-IDF memberikan nilai lebih besar jika term sering muncul di \(d\), tetapi tidak terlalu umum di seluruh corpus. Bentuk inverse-document-frequency dengan smoothing yang digunakan scikit-learn adalah:</p>
+    <div class="math-block">\[\mathrm{idf}(t)=\log\left(\frac{1+N}{1+\mathrm{df}(t)}\right)+1\]</div>
+    <div class="math-block">\[x_{d,t}=\mathrm{tf}(t,d)\,\mathrm{idf}(t)\]</div>
+    <p>Setiap vektor dokumen dinormalisasi L2:</p>
+    <div class="math-block">\[\hat{x}_d=\frac{x_d}{\lVert x_d\rVert_2}\]</div>
+    <p>Karena normalisasi ini, cosine similarity cukup dihitung sebagai dot product:</p>
+    <div class="math-block">\[s_{ij}=\cos(\hat{x}_i,\hat{x}_j)=\hat{x}_i^\top\hat{x}_j\]</div>
+
+    <h3>4.2 Top-k Similarity Graph</h3>
+    <p>Untuk setiap buku \(i\), hanya \(k\) neighbor paling mirip yang dipertahankan. Jika \(\mathcal{N}_k(i)\) adalah himpunan neighbor tersebut dan \(\tau\) adalah threshold similarity, bobot awal terarah adalah:</p>
+    <div class="math-block">\[W^{(0)}_{ij}=s_{ij}\,\mathbf{1}[j\in\mathcal{N}_k(i)]\,\mathbf{1}[s_{ij}\ge\tau]\]</div>
+    <p>Graph dibuat simetris agar relasi kuat dari salah satu arah tetap dipertahankan:</p>
+    <div class="math-block">\[W_{ij}=\max\left(W^{(0)}_{ij}, W^{(0)}_{ji}\right)\]</div>
+    <p>Self-loop ditambahkan dengan bobot \(\sigma\). Eksperimen akhir memakai \(\sigma=0.75\), yang tidak sekuat nilai awal 1.0:</p>
+    <div class="math-block">\[W_{ii}=\sigma\]</div>
+
+    <h3>4.3 Matriks Transisi Row-Stochastic</h3>
+    <p>Matriks adjacency dinormalisasi per baris:</p>
+    <div class="math-block">\[M_{ij}=\frac{W_{ij}}{\sum_{\ell=1}^{N}W_{i\ell}}\]</div>
+    <p>Dengan demikian \(\sum_j M_{ij}=1\). Laporan ini konsisten memakai konvensi row-stochastic: baris \(i\) adalah distribusi probabilitas untuk buku berikutnya yang dikunjungi dari buku \(i\).</p>
+
+    <h3>4.4 Expansion, Inflation, Pruning, dan Konvergensi MCL</h3>
+    <p>Dengan expansion power \(p=2\), MCL melakukan:</p>
+    <div class="math-block">\[M \leftarrow M^2\]</div>
+    <p>Inflation menaikkan setiap entri ke pangkat \(r\), lalu melakukan normalisasi baris:</p>
+    <div class="math-block">\[\tilde{M}_{ij}=M_{ij}^{r},\qquad M_{ij}\leftarrow\frac{\tilde{M}_{ij}}{\sum_\ell\tilde{M}_{i\ell}}\]</div>
+    <p>Pruning mengatur nilai yang sangat kecil menjadi nol:</p>
+    <div class="math-block">\[P_\epsilon(a)=\begin{cases}0,&a<\epsilon\\a,&a\ge\epsilon\end{cases}\]</div>
+    <p>Konvergensi diukur dengan norma Frobenius:</p>
+    <div class="math-block">\[\Delta_t=\left\lVert M^{(t)}-M^{(t-1)}\right\rVert_F\]</div>
+
+    <h3>4.5 Skor Merge Cluster Kecil</h3>
+    <p>Untuk source cluster kecil \(A\) dan target cluster besar \(B\), skor merge akhir adalah:</p>
+    <div class="math-block">\[\mathrm{score}(A,B)=0.50\,\cos(c_A,c_B)+0.15\,g(A,B)+0.35\,J(G_A,G_B)\]</div>
+    <p>Di sini \(c_A\) dan \(c_B\) adalah centroid TF-IDF, \(g(A,B)\) adalah graph affinity dari transition graph awal, dan \(J(G_A,G_B)\) adalah Jaccard overlap antara himpunan broad genre.</p>
+
+    <h3>4.6 Objective Function untuk Search</h3>
+    <p>Objective tidak hanya memakai genre purity. Output dengan banyak singleton dapat terlihat terlalu bagus secara purity. Karena itu objective menyeimbangkan coverage, broad genre coherence, ukuran cluster, dan penalty terhadap solusi yang kolaps:</p>
+    <div class="math-block">\[Q=0.30G+0.25P_b+0.15P_a+0.20C+0.10S_m-0.35H-0.10R_s\]</div>
+    <p>\(G\) adalah grouped-book rate, \(P_b\) adalah broad-genre purity tanpa inflasi singleton, \(P_a\) adalah all-genre purity tanpa singleton, \(C\) adalah cluster-count range score, \(S_m\) memberi reward pada ukuran median, \(H\) menghukum giant cluster, dan \(R_s\) menghukum singleton.</p>
+  </section>
+
+  <section id="pipeline">
+    <h2>5. Metode dan Pipeline</h2>
+    <ol class="tight">
+      <li>Load dan bersihkan metadata serta ringkasan buku.</li>
+      <li>Ubah ringkasan menjadi vektor TF-IDF dengan English stop-word removal serta feature unigram/bigram.</li>
+      <li>Hitung cosine similarity melalui dot product antar-vektor TF-IDF.</li>
+      <li>Bangun top-k similarity graph dengan self-loop weight yang dapat disetel.</li>
+      <li>Normalisasi graph menjadi transition matrix row-stochastic.</li>
+      <li>Jalankan MCL sampai konvergen atau mencapai batas iterasi.</li>
+      <li>Ekstrak raw cluster sebagai connected components dari matriks akhir.</li>
+      <li>Merge cluster berukuran kurang dari 4 buku ke cluster besar yang paling mirip.</li>
+      <li>Evaluasi struktur cluster, keselarasan genre, runtime, dan paritas CPU/CUDA.</li>
+    </ol>
+  </section>
+
+  <section id="implementation">
+    <h2>6. Catatan Implementasi</h2>
+    <h3>6.1 TF-IDF Feature Builder</h3>
+    <pre><code>vectorizer = TfidfVectorizer(
+    lowercase=True,
+    stop_words="english",
+    max_features=max_features,
+    min_df=min_df,
+    max_df=max_df,
+    ngram_range=ngram_range,
+    norm="l2",
+    dtype=np.float32,
+)</code></pre>
+    <p>Penggunaan <code>np.float32</code> mengurangi memori dan membuat baseline CPU lebih sejalan dengan komputasi GPU.</p>
+
+    <h3>6.2 Graph Builder</h3>
+    <pre><code>def build_topk_similarity_graph(
+    X,
+    k: int = 20,
+    min_similarity: float = 0.05,
+    add_self_loops: bool = True,
+    self_loop_weight: float = 1.0,
+    mode: str = "dense",
+):</code></pre>
+    <p>Run akhir memakai <code>k=40</code>, <code>min_similarity=0.04842187093065904</code>, dan <code>self_loop_weight=0.75</code>.</p>
+
+    <h3>6.3 Kernel MCL CPU</h3>
+    <pre><code>for iteration in range(1, max_iter + 1):
+    previous = current.copy()
+    current = expand(current, expansion_power=expansion_power)
+    current = inflate(current, inflation_power=inflation_power)
+    current = prune(current, threshold=prune_threshold)
+    current = normalize_rows(current)
+    delta = matrix_delta(previous, current)</code></pre>
+
+    <h3>6.4 Kernel PyTorch CUDA</h3>
+    <pre><code>with torch.no_grad():
+    current = normalize_rows_torch(_as_torch_dense(M, resolved_device))
+    current = expand_torch(current, expansion_power=expansion_power)
+    current = inflate_torch(current, inflation_power=inflation_power)
+    current = prune_torch(current, threshold=prune_threshold)
+    current = normalize_rows_torch(current)</code></pre>
+    <p>Backend CUDA mengembalikan matriks NumPy secara default, sehingga ekstraksi cluster dan report tetap tidak bergantung pada backend.</p>
+  </section>
+
+  <section id="search">
+    <h2>7. Pencarian Parameter dan Merge Cluster Kecil</h2>
+    <p>Prosedur search mengevaluasi kandidat parameter pada sampel 1000 buku yang sama dan mengurutkannya dengan objective \(Q\). Ini lebih tepat daripada gradient descent karena top-k selection, threshold pruning, connected components, dan merge cluster diskrit bukan operasi yang differentiable.</p>
+    <table>
+      <thead><tr><th>Dimensi search</th><th>Peran</th></tr></thead>
+      <tbody>
+        <tr><td><code>k</code></td><td>Mengontrol lebar neighborhood pada graph.</td></tr>
+        <tr><td><code>min_similarity</code></td><td>Menghapus edge teks yang terlalu lemah.</td></tr>
+        <tr><td><code>inflation</code></td><td>Mengontrol resolusi MCL.</td></tr>
+        <tr><td><code>prune_threshold</code></td><td>Mengontrol sparsification selama MCL.</td></tr>
+        <tr><td><code>self_loop_weight</code></td><td>Mengontrol seberapa kuat buku menahan massa probabilitas pada dirinya sendiri.</td></tr>
+        <tr><td><code>merge weights</code></td><td>Menyeimbangkan centroid similarity, graph affinity, dan broad genre overlap.</td></tr>
+      </tbody>
+    </table>
+    <p>Bobot merge akhir sengaja diarahkan lebih kuat ke genre overlap setelah inspeksi, karena tujuan proyek lebih dekat ke thematic book grouping daripada lexical micro-clustering murni.</p>
+  </section>
+
+  <section id="cuda">
+    <h2>8. Akselerasi CUDA</h2>
+    <p>PyTorch dipilih setelah verifikasi environment. PyTorch 2.9.0+cu126 mendeteksi CUDA 12.6 dan NVIDIA GeForce GTX 1650. Numba tidak terinstal, sehingga ditunda.</p>
+    <table>
+      <thead><tr><th>Backend</th><th>Status</th><th>Alasan</th></tr></thead>
+      <tbody>
+        <tr><td>NumPy</td><td>Referensi CPU</td><td>Baseline sederhana dan deterministik.</td></tr>
+        <tr><td>PyTorch CUDA</td><td>Backend GPU terpilih</td><td>Pemetaan langsung dari matematika MCL ke operasi tensor dense.</td></tr>
+        <tr><td>Numba CUDA</td><td>Ditunda</td><td>Tidak terinstal; kernel level rendah menjadi future work.</td></tr>
+      </tbody>
+    </table>
+    <p>Speedup terukur untuk workload MCL akhir adalah:</p>
+    <div class="math-block">\[\mathrm{speedup}=\frac{T_{CPU}}{T_{CUDA}}=\frac{0.519}{0.135}=3.84\times\]</div>
+    <div class="callout warning">
+      <p><strong>Catatan penting.</strong> Benchmark sintetis 512 x 512 lebih lambat di CUDA karena overhead launch dan transfer lebih dominan. Run MCL nyata berukuran 1000 x 1000 cukup besar untuk mulai memperoleh manfaat dari operasi matriks GPU pada hardware ini.</p>
+    </div>
+  </section>
+
+  <section id="evaluation">
+    <h2>9. Desain Evaluasi</h2>
+    <p>Evaluasi yang baik tidak boleh bertumpu pada satu metrik. Proyek ini menggabungkan metrik struktural, pengecekan metadata genre, dan pengukuran runtime.</p>
+    <table>
+      <thead><tr><th>Metrik</th><th>Definisi</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td>Jumlah cluster</td><td>Jumlah connected components setelah ekstraksi atau merge.</td><td>Mengukur granularitas.</td></tr>
+        <tr><td>Singleton rate</td><td>Fraksi buku dalam cluster berukuran 1.</td><td>Nilai tinggi menandakan fragmentasi berlebihan.</td></tr>
+        <tr><td>Grouped-book rate</td><td>Satu dikurangi singleton rate.</td><td>Mengukur coverage grouping yang dapat digunakan.</td></tr>
+        <tr><td>Broad-genre purity</td><td>Jumlah majority broad genre dibagi jumlah buku berlabel.</td><td>Mendekati koherensi tematik eksternal.</td></tr>
+        <tr><td>Objective score</td><td>Kombinasi berbobot antara grouping, purity, ukuran, dan penalty.</td><td>Dipakai untuk search, bukan kebenaran ilmiah absolut.</td></tr>
+        <tr><td>CPU/CUDA parity</td><td>Kesamaan label cluster akhir dan metrik.</td><td>Memverifikasi bahwa akselerasi tidak mengubah hasil.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="results">
+    <h2>10. Hasil</h2>
+    <div class="grid">
+      <div class="card"><div class="metric">1000</div><div class="label">buku di-cluster</div></div>
+      <div class="card"><div class="metric">12,422</div><div class="label">feature TF-IDF</div></div>
+      <div class="card"><div class="metric">100</div><div class="label">cluster tematik akhir</div></div>
+      <div class="card"><div class="metric">0%</div><div class="label">singleton rate</div></div>
+      <div class="card"><div class="metric">8</div><div class="label">ukuran cluster median</div></div>
+      <div class="card"><div class="metric">3.84x</div><div class="label">speedup CUDA pada kernel MCL akhir</div></div>
+    </div>
+
+    <h3>10.1 Parameter Akhir</h3>
+    <table>
+      <thead><tr><th>Parameter</th><th>Nilai</th></tr></thead>
+      <tbody>
+        <tr><td>sample_size</td><td>1000</td></tr>
+        <tr><td>k</td><td>40</td></tr>
+        <tr><td>min_similarity</td><td>0.04842187093065904</td></tr>
+        <tr><td>expansion_power</td><td>2</td></tr>
+        <tr><td>inflation_power</td><td>1.556512098992253</td></tr>
+        <tr><td>prune_threshold</td><td>4.339926674306287e-06</td></tr>
+        <tr><td>cluster_threshold</td><td>0.0001</td></tr>
+        <tr><td>self_loop_weight</td><td>0.75</td></tr>
+        <tr><td>merge weights</td><td>centroid 0.50, graph 0.15, broad genre 0.35</td></tr>
+      </tbody>
+    </table>
+
+    <h3>10.2 Kualitas Cluster</h3>
+    <table>
+      <thead><tr><th>Output</th><th>Cluster</th><th>Terbesar</th><th>Median</th><th>Singleton</th><th>Grouped</th><th>Broad purity</th><th>Objective</th></tr></thead>
+      <tbody>
+        <tr><td>Default tanpa merge</td><td>768</td><td>10</td><td>1</td><td>65.9%</td><td>34.1%</td><td>81.4%</td><td>0.4312</td></tr>
+        <tr><td>Tuned tanpa merge</td><td>353</td><td>37</td><td>2</td><td>17.0%</td><td>83.0%</td><td>74.0%</td><td>0.6802</td></tr>
+        <tr><td>Raw MCL, parameter akhir</td><td>204</td><td>39</td><td>3</td><td>4.3%</td><td>95.7%</td><td>70.1%</td><td>0.8083</td></tr>
+        <tr><td>Final merged thematic</td><td>100</td><td>42</td><td>8</td><td>0.0%</td><td>100.0%</td><td>68.5%</td><td>0.8562</td></tr>
+      </tbody>
+    </table>
+
+    <div class="two-col">
+      <figure><img src="figures/tuning_comparison.png" alt="Perbandingan tuning"><figcaption>Perbandingan setting default, tuned, dan final merged. Metode akhir mengorbankan sedikit purity untuk menghilangkan cluster kecil dan menghasilkan kelompok tematik yang lebih mudah dibaca.</figcaption></figure>
+      <figure><img src="../figures/cluster_sizes.png" alt="Distribusi ukuran cluster"><figcaption>Distribusi ukuran cluster akhir setelah merge sadar genre.</figcaption></figure>
+    </div>
+    <div class="two-col">
+      <figure><img src="figures/top_cluster_sizes.png" alt="Ukuran cluster terbesar"><figcaption>Cluster akhir terbesar. Cluster terbesar berisi 42 buku, sehingga tidak ada satu cluster yang mendominasi sampel.</figcaption></figure>
+      <figure><img src="figures/broad_genre_distribution.png" alt="Distribusi broad genre"><figcaption>Keluarga broad genre pada buku sampel.</figcaption></figure>
+    </div>
+
+    <h3>10.3 Hasil Runtime</h3>
+    <table>
+      <thead><tr><th>Backend</th><th>Device</th><th>Iterasi</th><th>Waktu iterasi MCL</th><th>Label cluster</th></tr></thead>
+      <tbody>
+        <tr><td>NumPy</td><td>CPU</td><td>24</td><td>0.519 s</td><td>Referensi</td></tr>
+        <tr><td>PyTorch</td><td>CUDA, GTX 1650</td><td>24</td><td>0.135 s</td><td>Identik dengan CPU</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <figure><img src="../torch_cuda/figures/runtime_per_iteration.png" alt="Runtime CUDA per iterasi"><figcaption>Runtime CUDA per iterasi MCL.</figcaption></figure>
+      <figure><img src="../torch_cuda/figures/nonzeros_per_iteration.png" alt="Nonzero CUDA per iterasi"><figcaption>Jumlah entri nonzero selama iterasi MCL CUDA.</figcaption></figure>
+    </div>
+    <figure><img src="../figures/tfidf_2d.png" alt="Proyeksi TF-IDF 2D"><figcaption>Proyeksi TF-IDF dua dimensi dengan warna berdasarkan label cluster akhir. Visualisasi ini bersifat kualitatif dan bukan bukti separabilitas.</figcaption></figure>
+
+    <h3>10.4 Contoh Cluster Terbesar</h3>
+    <table>
+      <thead><tr><th>Cluster</th><th>Ukuran</th><th>Broad genre teratas</th><th>Contoh judul</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>42</td><td>Speculative (15), Literary/Drama (8), Children/YA (5)</td><td>Camilla; The Scorpion God; The Day of the Owl; Fat City; The Prince</td></tr>
+        <tr><td>31</td><td>40</td><td>Speculative (35), Literary/Drama (16), Religion/Myth (1)</td><td>Cradle; Fossil; Woken Furies; Pushing Ice; Telempath</td></tr>
+        <tr><td>5</td><td>28</td><td>Speculative (18), Literary/Drama (15)</td><td>Directive 51; The Shepherdess and the Chimney Sweep; Tree: A Life Story; The Simulacra; Exultant</td></tr>
+        <tr><td>81</td><td>27</td><td>Literary/Drama (14), Speculative (7), Horror (3)</td><td>The Glass Bead Game; L'Abbe C; The Aleph; A Gentle Creature; Hell House</td></tr>
+        <tr><td>69</td><td>24</td><td>Literary/Drama (15), Children/YA (12), Mystery/Thriller (4)</td><td>Wayside School Gets A Little Stranger; Original Stories from Real Life; Cecilia; The Man of Feeling; Sense and Sensibility</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="discussion">
+    <h2>11. Diskusi</h2>
+    <h3>11.1 Interpretasi Hasil</h3>
+    <p>Output akhir paling tepat disebut thematic plot-summary clustering. Ini bukan genre classifier tingkat produksi. Cluster mencerminkan overlap kosakata dan konektivitas graph, lalu diregularisasi ringan memakai metadata broad genre untuk merge cluster kecil.</p>
+    <p>Penurunan broad purity dari 70.1% pada raw MCL menjadi 68.5% setelah merge dapat diterima karena tahap merge menghapus semua singleton dan menaikkan ukuran median dari 3 menjadi 8. Dengan kata lain, output akhir memprioritaskan kelompok yang mudah dibaca daripada purity lokal maksimum.</p>
+    <h3>11.2 Keterbatasan</h3>
+    <div class="callout warning"><p><strong>Batasan utama.</strong> TF-IDF tidak sepenuhnya menangkap semantic similarity ketika dua ringkasan memakai kosakata berbeda untuk plot yang mirip. Future work dapat membandingkan baseline ini dengan sentence embeddings, tetapi itu akan mengubah karakter baseline.</p></div>
+    <p>Batasan lain adalah coverage genre yang tidak lengkap. Karena sekitar 20.1% buku sampel tidak memiliki label genre yang dapat digunakan, metrik genre bersifat diagnostik, bukan final. Selain itu, backend CUDA hanya mempercepat MCL dense; TF-IDF, graph construction, cluster extraction, dan merge masih berjalan di CPU.</p>
+  </section>
+
+  <section id="repro">
+    <h2>12. Reproducibility</h2>
+    <h3>12.1 Run CPU Akhir</h3>
+    <pre><code>python -m src.run_pipeline ^
+  --data-path "data/raw/booksummaries/booksummaries.txt" ^
+  --sample-size 1000 ^
+  --k 40 ^
+  --min-similarity 0.04842187093065904 ^
+  --inflation 1.556512098992253 ^
+  --prune-threshold 4.339926674306287e-06 ^
+  --cluster-threshold 0.0001 ^
+  --self-loop-weight 0.75 ^
+  --merge-small-clusters ^
+  --min-merged-cluster-size 4 ^
+  --min-merge-score 0.0 ^
+  --merge-centroid-weight 0.5 ^
+  --merge-graph-weight 0.15 ^
+  --merge-genre-weight 0.35 ^
+  --output-dir results/</code></pre>
+    <h3>12.2 Run CUDA Akhir</h3>
+    <pre><code>python -m src.run_pipeline ^
+  --data-path "data/raw/booksummaries/booksummaries.txt" ^
+  --sample-size 1000 ^
+  --backend torch ^
+  --torch-device cuda ^
+  --k 40 ^
+  --min-similarity 0.04842187093065904 ^
+  --inflation 1.556512098992253 ^
+  --prune-threshold 4.339926674306287e-06 ^
+  --cluster-threshold 0.0001 ^
+  --self-loop-weight 0.75 ^
+  --merge-small-clusters ^
+  --min-merged-cluster-size 4 ^
+  --min-merge-score 0.0 ^
+  --merge-centroid-weight 0.5 ^
+  --merge-graph-weight 0.15 ^
+  --merge-genre-weight 0.35 ^
+  --output-dir results/torch_cuda</code></pre>
+    <h3>12.3 File Penting</h3>
+    <table>
+      <thead><tr><th>File</th><th>Peran</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/data_loader.py</code></td><td>Loader dataset dan logic cleaning.</td></tr>
+        <tr><td><code>src/text_features.py</code></td><td>Konstruksi feature TF-IDF.</td></tr>
+        <tr><td><code>src/graph_builder.py</code></td><td>Top-k similarity graph dan transition matrix.</td></tr>
+        <tr><td><code>src/mcl_serial.py</code></td><td>Implementasi referensi MCL CPU.</td></tr>
+        <tr><td><code>src/mcl_torch.py</code></td><td>Backend MCL PyTorch CPU/CUDA.</td></tr>
+        <tr><td><code>src/cluster_merge.py</code></td><td>Algoritma merge cluster kecil.</td></tr>
+        <tr><td><code>src/evaluation.py</code></td><td>Metrik dan objective score.</td></tr>
+        <tr><td><code>scripts/search_parameters.py</code></td><td>Parameter search berbasis objektif.</td></tr>
+        <tr><td><code>scripts/benchmark_mcl_backends.py</code></td><td>Benchmark backend CPU vs PyTorch.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
