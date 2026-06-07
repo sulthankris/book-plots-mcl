@@ -61,7 +61,6 @@ scripts/
   generate_report.py
 tests/
 results/
-BAGIAN-LAPORAN.md    # laporan BAB IV yang lebih detail
 ```
 
 ## Instalasi
