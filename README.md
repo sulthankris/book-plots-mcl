@@ -129,14 +129,6 @@ python -m src.run_pipeline `
   --output-dir results/torch_cuda
 ```
 
-## Output Penting
-
-- `results/cluster_summary.json`: ringkasan hasil CPU final.
-- `results/clusters/cluster_assignments.csv`: assignment buku ke cluster.
-- `results/reports/mcl_report.html`: report HTML singkat hasil CPU.
-- `results/torch_cuda/cluster_summary.json`: ringkasan hasil CUDA.
-- `results/torch_cuda/reports/mcl_report.html`: report HTML hasil CUDA.
-
 ## Menjalankan Test
 
 ```powershell
